@@ -23,7 +23,8 @@ Most product systems solve the same problem with more fields: `description_defau
 | the language | **translations** | `title_de`, `description_fr` |
 | the retailer's attribute name or allowed values | **field mapping and valid-value pairing** in that retailer's template | a field named after the retailer's column |
 | the retailer's category for the product | a **reference table** in that retailer's template | `amazon_category`, `distributor_node` |
-| a number the retailer assigned (their item or part number) | that trading partner's **override** of one shared field | `retailer_x_part_number` |
+| a number the retailer assigned (their item or part number) | that trading partner's **override** of the existing **Trading Partner Id** (or **Seller SKU**) field | `retailer_x_part_number` |
+| the product's place in your own category tree | the **product type / sub type** assignment | a free-text attribute loaded into Sub Type |
 | a classification standard (ETIM, UNSPSC, GS1 GPC, eCl@ss) | that standard's **export template** | `etim_class`, one field per feature code |
 | the date (next year's price) | the **future price** slots in pricing | `price_next_year` |
 
@@ -48,6 +49,8 @@ If a column is still unclear, ask what decision the value drives. The answer nam
 
 Prices are not product attributes. A product has pricing rows (list price, MSRP, MAP, wholesale cost), each with a currency. A second currency is a second row for the same product, loaded through a Pricing import. Each channel's template asks for the currency it needs (`FUNC:GETPRICING::MSRP;EUR`), so the same product exports in GBP to a UK retailer and EUR to a German one. A retailer-specific price is a price row scoped to that trading partner and wins on that retailer's export. Inspect with `describePricingFields` and `queryPricing`. Loading detail is in `syndic8-import-export`.
 
+Load currencies through a Pricing import with the currency column filled on every row; a bulk field update writes US dollar prices only. Where a product has no price in the currency an export asks for, that column is blank: there is no conversion. An organization has one home currency and the product list shows prices in it, so a catalog priced only in other currencies shows blank prices on the list while its pricing rows are all present. After a load, count rows per currency with `queryPricingAggregate`.
+
 Say: *"Prices should be loaded as pricing in each currency rather than as product attributes. One product then has a GBP price and a EUR price, and each export picks the currency its retailer needs."*
 
 ### Markets, regions and assortments → collections
@@ -66,7 +69,7 @@ Say: *"Keep one description on the product. Where a retailer needs different wor
 
 ### Retailer identifiers and categories → the trading partner
 
-A part number, item id or supplier code a retailer assigned describes your relationship with that retailer. Store it as that trading partner's override of a single shared field, never as a field per retailer. The retailer's category for a product is worked out in the retailer's template from facts the product already holds (product type, product line) using a reference table, with an override for the occasional hand-picked exception. See `syndic8-templates` for reference tables.
+A part number, item id or supplier code a retailer assigned describes your relationship with that retailer. The field for it already exists: **Trading Partner Id** (with **Seller SKU** for your own SKU as that retailer knows it). Store the number as that trading partner's override of it, so every retailer's number sits on the same field and each export reads its own. Never a field per retailer. The retailer's category for a product is worked out in the retailer's template from facts the product already holds (product type, product line) using a reference table, with an override for the occasional hand-picked exception. See `syndic8-templates` for reference tables.
 
 ### Retailer names and allowed values → mapping and valid values
 
@@ -77,6 +80,12 @@ A retailer calling the attribute something else is a field mapping. A retailer a
 ETIM, UNSPSC, GS1 GPC and eCl@ss are output formats, like a retailer's item file. Set the standard up as a trading partner with a template. The class code is a constant or a lookup in that template; each feature column maps to the field that holds the fact, with valid-value pairing where the standard wants a coded value. Hold "test voltage" once; the ETIM export turns it into ETIM's feature and value codes. One fact stored once survives the next release of the standard and feeds every retailer too.
 
 If your source data only exists in the standard's codes, translate it into plain product fields once at import and let the template translate it back.
+
+### Product type and sub type → the category, not an attribute
+
+Product Type, Sub Type and Sub Type 2 are the product's place in the category tree. They decide which fields the product has and what it is audited against. A source column headed "Product Type" that holds a descriptive value (a retailer's "Test Lead Set", say) is a fact about the product and maps to an ordinary field named for what it describes; it is not loaded into the tier fields.
+
+One related caution when building a template: avoid a column headed exactly "Product Type" or "Company Name" where you have the choice. Exports carry built-in values under those two names and a column with the same header can show the built-in value instead of its mapping. If the retailer's layout requires the header, check that column in a preflight before relying on it.
 
 ### Languages → translations
 
@@ -96,5 +105,6 @@ The field model is shared across the platform and is maintained by Syndic8, so a
 ## How to advise
 
 - Give the advice when you see the pattern, before any load or mapping work, and give the reason and what the user gains.
+- Check a load by reading the values back (a query, a preflight), not by the success count the write returned.
 - Never silently create, repurpose or drop a column. If a column will not be loaded as a field, say where it is going instead.
 - If the user still wants a per-retailer, per-currency or per-market field after hearing the alternative, record that it was their decision and note what it costs: every additional retailer, currency or market will need another one, and exports cannot use the built-in lens for it.
