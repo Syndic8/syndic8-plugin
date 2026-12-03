@@ -64,6 +64,8 @@ A product import missing these produces incomplete products:
 
 ## Pricing loads
 
+A price is never a product field and a currency is never part of a field name: a source column such as `Price GBP` or `List Price EUR` loads here as a price row in that currency (see `syndic8-data-modelling`).
+
 Pricing is its own data domain and loads through a **Pricing** import flow (not the product flow). A pricing file carries the product key plus price rows:
 - **Matching**: rows match existing products on **SKU or UPC** — load products first, or pricing has nothing to attach to. Pricing rows are keyed to the product record, so **after any product reload or replacement, re-load pricing** — it does not follow the rebuild.
 - **Price types**: MSRP, MAP, and wholesale cost, each with an **ISO currency code** (`USD`, `GBP`, …). Multiple same-type prices in one currency use a synthetic code (e.g. `GBP_WHOLESALE_EU`, up to 32 characters) and a template convert selects the right one at export.
@@ -76,6 +78,29 @@ Pricing is its own data domain and loads through a **Pricing** import flow (not 
 - **Item deletion** is its own import flow, not a flag on the product flow: a file of keys plus an `IsDeleted` indicator, mapped to the flow's **Delete Record** field. Keep the deletion flow separate and named for what it does (`Delete Products`) so no one runs it by accident.
 - For a handful of products, MCP `deactivateProducts` is simpler and reversible; use a deletion flow for bulk, file-driven removals.
 - Image deletion is handled in Media Management, not by product flows — see `syndic8-media`.
+
+## How an API load picks its import flow
+
+When a partner system posts product data to the inbound API
+(`POST /api/client/v1/products/{formatCode}/{orgName}`, and the `productfile`, `pricing`,
+`inventory` and `customer` variants), the caller never names an import flow. The platform
+chooses one:
+
+1. **`formatCode` identifies the partner-org registry**, and `orgName` is looked up inside it
+   to find the Syndic8 organization (falling back to the organization name).
+2. **The payload is stored and every JSON import flow on that organization is probed** with the
+   flow's *file match* rule — either an equality test (`!$.path=='value'`) or a JSONPath that
+   must return something. A flow with no file-match rule matches every file.
+3. **Exactly one matching flow runs that flow's template.** If none or more than one match, the
+   load runs through the generic product loader with no template, which is rarely what you
+   wanted.
+
+What this means when one organization needs more than one product import flow (for example one
+per product category): give each flow a file-match rule on a value the partner actually sends,
+such as a category field, so that any payload matches exactly one flow. If a single flow serves
+several categories instead, the product type has to be derived in that flow's template from the
+same value. In both designs the partner's job is the same: send the discriminating field, not the
+flow name.
 
 ## Re-running an import
 

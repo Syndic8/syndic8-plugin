@@ -48,6 +48,8 @@ Send something through it and read **Admin → Third-Party Messages**: 2xx = acc
 
 ## Trading Partner Overrides — per-destination product data
 
+Overrides, collections and templates together are how one product serves many retailers and markets without a field for each. A market or region is a collection connected to that market's trading partners, not a yes/no field; a classification standard such as ETIM is a trading partner with its own template. The full decision list is in `syndic8-data-modelling`.
+
 Retailer-specific content (an Amazon title, a Walmart title, channel bullets, a channel description, a per-channel wholesale cost) is **data**, and it lives on the product as a **Trading Partner Override**: one override row per (product, destination), edited on **Product → Trading Partner Overrides** (`/org/{orgId}/product/{id}?destination=<dest>`).
 
 - **Use an override instead of changing master data** whenever a value is right for one retailer and wrong for the others. Putting an Amazon title in the base Product Title "works" for Amazon and corrupts every other channel's export.
