@@ -1,7 +1,7 @@
 ---
 name: syndic8-media
 description: |
-  Manage product media in Syndic8 — image naming conventions, how image matching works (automatch vs match-by-id), the hero flag, image tags and angles, per-destination Media Mapping, image import flows, org and brand logos, and the media MCP tools. Use whenever the user mentions images, media, photos, image upload, image matching, image tags, media gallery, image readiness, brand logo, or why a product's images aren't showing for a channel.
+  Manage product media in Syndic8 — image naming conventions, linking images that live in a DAM or CDN instead of copying them, how image matching works (automatch vs match-by-id), the hero flag, image tags and angles, per-destination Media Mapping, image import flows, org and brand logos, and the media MCP tools. Use whenever the user mentions images, media, photos, image upload, image matching, image tags, media gallery, image readiness, DAM, CDN, external image links, brand logo, or why a product's images aren't showing for a channel.
 ---
 
 # Syndic8 Media
@@ -24,6 +24,17 @@ How product images relate to products and channels in Syndic8, and how to work w
 - **>1 heroes** → the app picks an arbitrary hero per product: tiles show the back shot, preflight shows images for some rows and not others.
 - Set it on the front/main shot only: the Media Management side panel ("Hero Image" toggle), or the image import's HERO column (true on the main-image row, false on the rest).
 - Audit with `queryProductMedia` filtered on `HEROFLAG Is true`, grouped by SKU — the pass condition is exactly one per SKU. Hero is per asset, and an asset matched at the colorway SKU is shared by every size, so "one per SKU" means one flag per colorway front.
+
+## Images that live in a DAM or CDN: link them, do not copy them
+
+When the images already have a home with a stable public URL (a DAM, a brand CDN), attach them to Syndic8 **by reference**. The DAM stays the source of truth, a replaced image in the DAM is the image every channel receives, and nothing has to be re-uploaded. Copy the bytes into Syndic8 only for images that have no durable URL of their own.
+
+- **How**: `uploadProductMedia` with `storageMode: "REFERENCE"`, one call per image: `fileName` following the org's naming convention (it is what links the image to its product), `url` (the DAM link), and `angle` (the tag). Run it once with `dryRun: true` first. The default mode, `COPY`, stores the bytes in Syndic8.
+- **What a linked image is**: no copy is kept. Syndic8 reads the image to check it and to measure it, and exports send the DAM's URL to the channel. If that URL stops answering, the image stops working everywhere it is used, so link only URLs meant to be permanent and public (no expiring or signed links, no links behind a login).
+- **Switching copies to links**: calling `uploadProductMedia` again with a `fileName` the org already holds updates that asset in place (the result says `reusedExisting: true`). Its product link, tag and hero flag are kept, so there is no duplicate to clean up. The same behaviour means a reused file name always replaces the image behind it; check the dry run before sending a name that may already exist.
+- **Check the result by count**, with `queryProductMedia`: assets whose `URIPATH` starts with the DAM's host (the total), the same with `HEROFLAG Is true` (one per product), and the same with `LINKCNT IsNot 1` (linked to no product, or to more than intended). Do not read `RUNSTATUS` as success; judge by the readiness flags, the measured height and width, and the linked product count. Then run `runImagePreflight` for the channel and look at a few products in the gallery.
+- **Images only**: `uploadProductMedia` takes image files (jpg, jpeg, png, tif, tiff, webp, avif). Documents such as spec sheets and manuals are not attached this way; see "Limits and formats".
+- When the links arrive in a file instead, an Images & Media import flow loads them (below).
 
 ## Filename convention (drives auto-matching)
 
@@ -60,7 +71,7 @@ Media can be loaded as a file of URLs through an Images & Media import flow (see
 
 ## Limits and formats
 
-- **20MB** per asset; jpg / png (not 16-bit) / gif / tif / webp. Video and PDF media are supported and treated like images.
+- **20MB** per asset; jpg / png (not 16-bit) / gif / tif / webp. Video and PDF media are supported and treated like images; the `uploadProductMedia` tool, however, takes image files only. A spec sheet or manual that a channel asks for as a link (a document URL column on the channel template) can also be held as a product field containing the document's URL and mapped to that column (see `syndic8-templates`).
 - Partner image configurations cap resolution at 5000×5000.
 - Minimum 3 images per product; 5–8 for most retailers. A default/placeholder image can be configured for products with no main image.
 - **Deletion vs unlink**: Media Management offers both — deleting the asset removes it for every product; unlinking from a SKU only detaches that association. Choose deliberately; for shared (Multi Match) assets, unlink.
@@ -68,11 +79,12 @@ Media can be loaded as a file of URLs through an Images & Media import flow (see
 ## MCP tools
 
 - `queryProductMedia` — what media a product has, with tags, hero flag, and match state. Start here for any "images look wrong" question.
-- `uploadProductMedia` — upload an asset; `attachProductMedia` — associate an uploaded asset to a product/SKU (the manual-match path).
+- `uploadProductMedia` — add one image from a URL, either stored in Syndic8 (`COPY`, the default) or linked to its external home (`storageMode: "REFERENCE"`); a file name the org already holds is updated in place; `attachProductMedia` — associate an uploaded asset to a product/SKU (the manual-match path).
 - `runImagePreflight` — per-channel image readiness: which products miss required slots, wrong formats, etc. Scope it like `runPreflight` (see `syndic8-pim`'s readiness section).
 
 ## Best practices
 
+- Images that already live in a DAM or CDN are linked, not copied.
 - Agree the naming convention before uploading; SKU first in every filename.
 - Upload a batch, run automatch once, then `queryProductMedia` the exceptions and attach them by id.
 - One hero per SKU — audit it after any bulk load or bulk tag change.
