@@ -1,6 +1,6 @@
 {
   "name": "syndic8",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Work with Syndic8, the product content syndication platform: query and update products, explore templates and field mappings, run preflight readiness checks, manage media and collections, and diagnose imports, exports, and data-audit scores through the Syndic8 MCP server.",
   "author": {
     "name": "Syndic8",
