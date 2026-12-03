@@ -29,12 +29,14 @@ The first time Claude uses a Syndic8 tool you'll be prompted to sign in with you
 - "Which products are missing their hero image for Wayfair?"
 - "Rewrite these ten titles to fit the channel's length limit, then preview the update"
 - "What has to be mapped in a product import, and in what order do I load files?"
+- "My price sheet has USD, GBP and EUR columns, and a column per country we sell in. How should that be set up?"
 
 ## What's included
 
 | Skill | Covers |
 |---|---|
 | `syndic8-pim` | The platform model, products, inventory/pricing/POs, collections, preflight, app navigation |
+| `syndic8-data-modelling` | Where each piece of product information belongs: a field, an override, pricing per currency, a collection, a translation or a template rule |
 | `syndic8-templates` | Export and import templates, field mappings, the convert-rule language, inheritance, valid values, scoring templates |
 | `syndic8-content-optimization` | Scoring and rewriting titles, descriptions, bullets and attributes against a channel's requirements |
 | `syndic8-media` | Image naming, matching, tags, the hero flag, media mapping, per-channel media readiness |

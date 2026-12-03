@@ -64,6 +64,8 @@ A product import missing these produces incomplete products:
 
 ## Pricing loads
 
+A price is never a product field and a currency is never part of a field name: a source column such as `Price GBP` or `List Price EUR` loads here as a price row in that currency (see `syndic8-data-modelling`).
+
 Pricing is its own data domain and loads through a **Pricing** import flow (not the product flow). A pricing file carries the product key plus price rows:
 - **Matching**: rows match existing products on **SKU or UPC** — load products first, or pricing has nothing to attach to. Pricing rows are keyed to the product record, so **after any product reload or replacement, re-load pricing** — it does not follow the rebuild.
 - **Price types**: MSRP, MAP, and wholesale cost, each with an **ISO currency code** (`USD`, `GBP`, …). Multiple same-type prices in one currency use a synthetic code (e.g. `GBP_WHOLESALE_EU`, up to 32 characters) and a template convert selects the right one at export.

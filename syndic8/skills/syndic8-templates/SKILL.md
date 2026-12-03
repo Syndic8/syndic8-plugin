@@ -10,6 +10,8 @@ A **template** is the configuration unit that defines how product data moves bet
 
 This skill owns the template *domain*: field definitions, the convert-rule language, inheritance in practice, valid values, the seed-file workflow, and scoring templates. The inheritance *chain* (how a parent name resolves, which definition wins) is explained in `syndic8-pim` → `references/platform-model.md` → "Templates and inheritance"; this skill builds on it rather than repeating it.
 
+A template is also where everything retailer-specific or standard-specific belongs: the retailer's column names, allowed values, category codes and classification codes (ETIM, UNSPSC) are produced here from shared product fields, never stored as extra product fields. See `syndic8-data-modelling`.
+
 **Read tools:** `listTemplates`, `listParentTemplates`, `getTemplateOverview` (always first), `listTemplateFields`, `getFieldMappings`, `compareTemplates`, `diagnoseField`. **App:** Template Admin (`/org/{orgId}/template`) and Trading Partners (`/org/{orgId}/channel`) → Field Mapping tab.
 
 ## A typical investigation
