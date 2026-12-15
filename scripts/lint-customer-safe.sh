@@ -8,6 +8,10 @@ cd "$(dirname "$0")/.."
 
 PATTERN='V2-[0-9]+|MCP-[0-9]+|AI-[0-9]{3}|[Bb]lack\.syndic8|[Gg]reen\.syndic8|infrared|censhare|\bBlack\b|\bGreen env|[Ss]taging|Bearer |Auth0|eyJ[A-Za-z0-9_-]{20,}|sk-ant-|S8Client|s8_browser|demo_builder|\b(8104|8101|8125|8126|8169|8175|8176|2433|2789|2758|2759|2764|1512|2013|2014|8190|8191|8263|6318|6313)\b|\bJoe\b|DiNardo|Layman|\bIvan\b|ai-toolkit|syndic8-ai-toolkit|AI Agents Tracker|\bprospect\b|\bdemo\b|verified (live|on|20)|measured (live|on|20)|traced 20|20[0-9]{2}-[0-9]{2}-[0-9]{2}|Loki|Grafana|Jira'
 
+# Counts read off a real catalog ("matched 1,097 products") are measurements too.
+# Examples use small invented numbers.
+PATTERN="$PATTERN"'|\b[0-9]{1,3},[0-9]{3}\b'
+
 if grep -rnE --include='*.md' --include='*.json' -- "$PATTERN" syndic8/ README.md; then
   echo
   echo "lint-customer-safe: FAIL — the lines above must not ship to customers." >&2

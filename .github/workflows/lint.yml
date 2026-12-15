@@ -10,11 +10,23 @@ jobs:
       - uses: actions/checkout@v4
       - name: Internal-only content and directory shape checks
         run: scripts/lint-customer-safe.sh
+      - name: Every skill is wired into the plugin (README, sibling link, eval)
+        run: scripts/lint-skill-wiring.sh
       - name: Manifests are valid JSON
         run: |
           for f in .claude-plugin/marketplace.json syndic8/.claude-plugin/plugin.json syndic8/.codex-plugin/plugin.json syndic8/.mcp.json; do
             python3 -m json.tool "$f" > /dev/null && echo "ok $f"
           done
+  commit-identity:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - name: Commits carry only company or no-reply addresses (the repo is public)
+        run: scripts/check-commit-identity.sh "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
   openai-package:
     runs-on: ubuntu-latest
     steps:

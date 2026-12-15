@@ -179,3 +179,4 @@ When no MCP tool returns what you need (for example the full template object wit
 - **syndic8-data-audit** — preflight interpretation, category assignment, reference tables.
 - **syndic8-trading-partners** — channel connections, collections, valid-value pairing surface.
 - **syndic8-import-export** — running the imports and exports these templates drive.
+- **syndic8-content-optimization** — rewriting product content to fit a template's limits and accepted values.
