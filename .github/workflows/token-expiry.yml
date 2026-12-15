@@ -4,9 +4,12 @@ name: Token expiry
 # fails from 30 days before, so the renewal is done before a check that
 # depends on the token starts failing on every pull request.
 #
-# A failing run opens an issue here, or comments on the open one, so it is not
-# silent. That is the stand-in until this workflow is watched the way the
-# other repositories' scheduled jobs are.
+# A failing run raises a ticket, or comments on the open one for that token.
+# The ticket needs the JIRA_OAUTH_CLIENT_ID / JIRA_OAUTH_CLIENT_SECRET secrets
+# and the JIRA_BASE_URL / JIRA_PROJECT_KEY variables; until they are set here
+# it falls back to an issue in this repository, so a failure is never silent.
+# This workflow runs on a schedule or by hand only, never for a pull request,
+# so those secrets are not reachable from a fork.
 #
 # To watch another token, add its secret name to the matrix.
 on:
@@ -30,19 +33,37 @@ jobs:
         env:
           TOKEN: ${{ secrets[matrix.secret] }}
         run: scripts/check-token-expiry.sh "${{ matrix.secret }}" 30 2> >(tee message.txt >&2)
-      - name: Open an issue, or comment on the open one
+      - name: Raise a ticket, or comment on the open one
+        id: ticket
         if: failure() && steps.expiry.conclusion == 'failure'
+        env:
+          JIRA_OAUTH_CLIENT_ID: ${{ secrets.JIRA_OAUTH_CLIENT_ID }}
+          JIRA_OAUTH_CLIENT_SECRET: ${{ secrets.JIRA_OAUTH_CLIENT_SECRET }}
+          JIRA_BASE_URL: ${{ vars.JIRA_BASE_URL }}
+          JIRA_PROJECT_KEY: ${{ vars.JIRA_PROJECT_KEY }}
+          JIRA_ISSUE_TYPE: ${{ vars.JIRA_ISSUE_TYPE }}
+          JIRA_ASSIGNEE: ${{ vars.JIRA_ASSIGNEE }}
+          JIRA_EXTRA_FIELDS: ${{ vars.JIRA_EXTRA_FIELDS }}
+          SECRET: ${{ matrix.secret }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          printf '\n\nRepository: %s\n\nRun: %s\n' "$GITHUB_REPOSITORY" "$RUN_URL" >> message.txt
+          set +e
+          python3 scripts/jira-alert.py --key "token-expiry-$SECRET" \
+            --summary "CI token needs renewing: $SECRET (${GITHUB_REPOSITORY#*/})" --file message.txt
+          rc=$?
+          set -e
+          if [ "$rc" = "3" ]; then echo "fallback=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          exit "$rc"
+      - name: Issue here (only while the ticket credentials are not set)
+        if: failure() && steps.ticket.outputs.fallback == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TITLE: "CI token needs renewing: ${{ matrix.secret }}"
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          body="$(cat message.txt)
-
-          Run: $RUN_URL"
           open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
           if [ -n "$open" ]; then
-            gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body "$body"
+            gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body-file message.txt
           else
-            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "$body"
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file message.txt
           fi
