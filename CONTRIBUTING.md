@@ -32,6 +32,10 @@ git rebase -r <base> --exec 'git commit --amend --no-edit --reset-author'
 git push --force-with-lease
 ```
 
+### The token behind the staff check
+
+The staff check reads organization membership with the `ORG_MEMBERS_READ_TOKEN` secret, and the organization lets a token live for at most 366 days. The `Token expiry` workflow asks GitHub every Monday when it runs out and fails, with an issue, from 30 days before. To renew: create a token with organization "Members: read", store it under the same secret name, and run `Token expiry` by hand to confirm the new date. A new token secret in this repository goes into that workflow's list in the same change.
+
 ## This repository is public
 
 Anyone can read every file, every commit and every pull request here, including the ones that never merge. Before you push:

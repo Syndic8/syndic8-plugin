@@ -1,0 +1,48 @@
+name: Token expiry
+# The tokens this repository stores as secrets expire (the organization allows
+# at most 366 days). Every Monday this asks GitHub when each one runs out and
+# fails from 30 days before, so the renewal is done before a check that
+# depends on the token starts failing on every pull request.
+#
+# A failing run opens an issue here, or comments on the open one, so it is not
+# silent. That is the stand-in until this workflow is watched the way the
+# other repositories' scheduled jobs are.
+#
+# To watch another token, add its secret name to the matrix.
+on:
+  schedule:
+    - cron: "0 13 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        secret: [ORG_MEMBERS_READ_TOKEN]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ask GitHub when the token expires
+        id: expiry
+        env:
+          TOKEN: ${{ secrets[matrix.secret] }}
+        run: scripts/check-token-expiry.sh "${{ matrix.secret }}" 30 2> >(tee message.txt >&2)
+      - name: Open an issue, or comment on the open one
+        if: failure() && steps.expiry.conclusion == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: "CI token needs renewing: ${{ matrix.secret }}"
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          body="$(cat message.txt)
+
+          Run: $RUN_URL"
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "in:title \"$TITLE\"" --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "$body"
+          fi
