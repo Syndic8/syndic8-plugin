@@ -112,6 +112,7 @@ A retailer-specific title or description is **per-destination data**, stored as 
 - **Encoding.** Some channels reject smart quotes, em dashes, and other non-ASCII characters in titles and bullets. Default to plain ASCII unless the channel guideline allows more.
 - **Preflight needs a collection.** A whole-catalog preflight buries the signal and may return nothing useful — scope it.
 - **"Score" is ambiguous.** Your content assessment and the platform's scoring template are different numbers. Name which one you are reporting.
+- **The in-app optimizer applies every org keyword unless you untick it.** The product page's optimizer (AI Assistant → Optimize) has an Audience step with Include and Exclude keywords, kept org-wide at AI Config → Keywords. Every keyword starts ticked, and each ticked Include keyword is written into the generated title, description and bullets. On an org with more than one product category this puts one category's terms into another's copy (a faucet keyword in a test instrument's title). If generated content names features the product does not have, check the keyword lists first: keep them short and true of every product in the org, or untick the ones that do not apply on the Audience step before running.
 - **Write success is not proof.** After `bulkUpdateProducts`, re-query a sample and re-run preflight — treat the preflight row, not the update response, as the gate.
 
 ## Related skills
