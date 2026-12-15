@@ -57,7 +57,7 @@ Lead with the blockers (required-missing, invalid values, over-length), then qua
 Draft the new values per product, then show them side-by-side with the current values before anything is written. Keep drafts inside the template's limits by construction — a title one character over the max is a failed row.
 
 ### 6. Write back — preview, confirm, apply
-1. `previewBulkUpdate` with exactly the fields you drafted — show the user the change count and a sample.
+1. `previewBulkUpdate` with exactly the fields you drafted — show the user the change count and a sample. A bulk update cannot filter by collection: scope each write to the collection's products by SKU or UPC list (`syndic8-pim` → "Updating products safely").
 2. Only after explicit confirmation, `bulkUpdateProducts`.
 3. Re-run `runPreflight` on the same collection to prove the fix landed and did not introduce new failures. `diagnoseField` on anything still flagged.
 
@@ -122,3 +122,4 @@ A retailer-specific title or description is **per-destination data**, stored as 
 - `syndic8-trading-partners` — destinations and Trading Partner Overrides
 - `syndic8-media` — hero flag, image matching, image preflight
 - `syndic8-data-audit` — audit scores, category assignment, reading preflight
+- `syndic8-data-consistency` — typos, variant spellings and mixed units within the catalog's own values

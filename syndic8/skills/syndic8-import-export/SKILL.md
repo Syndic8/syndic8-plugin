@@ -159,3 +159,4 @@ Rules: the path must include the org segment, query parameters (e.g. `limit`, `o
 - Media loads, matching, and image-import behaviour: `syndic8-media`.
 - Destinations, connections, and per-destination overrides: `syndic8-trading-partners`.
 - Auditing what the import produced: `syndic8-data-audit`.
+- Checking recent uploads for typos, variant spellings and shifted columns: `syndic8-data-consistency`.

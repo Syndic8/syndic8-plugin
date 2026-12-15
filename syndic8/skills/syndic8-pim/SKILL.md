@@ -33,6 +33,7 @@ Full detail (with syntax and step-by-steps) in [references/platform-model.md](re
 
 - Always call `describeProductFields` before building filters — field names are org-specific. The same applies to `describeInventoryFields`, `describePricingFields`, `describePurchaseOrderFields` for those domains.
 - `queryProducts` for records; `queryProductAggregate` for counts/rollups (prefer aggregates for "how many" questions — cheaper and faster).
+- Know what an aggregate hides: it groups on at most three fields, it groups values case-insensitively (`ITALY` and `Italy` come back as one row), and long-text fields (descriptions, bullets) come back blank. When casing or long text is the question, read the products with `queryProducts`.
 - `listProductTypes` for the valid product-type taxonomy and `listAvailableFields` for the org's field catalog — use these to discover valid values, never a trial `createProduct`.
 - `createProduct` to add a quick test/placeholder product (identity-only — catalogs load via imports, see Platform model); `createProducts` for a small batch of the same; `diagnoseField` when a field's value or mapping looks wrong.
 - `getFieldConfig` for one field's configuration; `queryMatrix` for the per-product-type field model (which fields a category requires/recommends); `getServerInfo` to confirm what server/version you're talking to.
@@ -48,8 +49,13 @@ Each domain pairs a describe tool with query tools — describe first, then quer
 ### Updating products safely
 
 1. `previewBulkUpdate` first — always show the user what will change and how many products are affected.
-2. Only after the user confirms, `bulkUpdateProducts`.
+2. Only after the user confirms, `bulkUpdateProducts`. It applies immediately and keeps no prior value to roll back to; it returns a change request id — keep it, and re-read the field to confirm the write.
 3. `deactivateProducts` removes products from active use — confirm explicitly, and never run it on a filter you haven't previewed.
+
+A bulk update sets one field to one value on every product matching **one** filter, and that filter matches product fields only (SKU, UPC, product name, an attribute's value). A collection, brand or destination filter is rejected. So:
+
+- **To change only a collection's products, name them**: `SKU InList <SKUs>` when every variant of those SKUs should change, `UPC InList <UPCs>` when only some variants should. A value filter on its own (`<FIELD> Is "Mens"`) matches that value across the whole org, inside the collection and out.
+- **The preview's match count is the count that will be written.** Compare it with what the user approved; a product query's count is not a substitute.
 
 ## Templates & field mappings
 
@@ -80,6 +86,8 @@ Two general-purpose tools call the Syndic8 REST API under the user's own permiss
 ## Collections
 
 Collections are named product groupings (sub-catalogs): `createCollection`, `updateCollection`, `addCollectionProducts`, `removeCollectionProducts`, `queryCollectionProducts`, `getCollectionDetail`, `deleteCollection` (confirm before deleting).
+
+`queryCollectionProducts` returns one row per SKU with basic content fields (name, description, bullets, category fields, images) — not one row per variant, and not the product's attributes. Rows are large, so page 25 to 50 at a time. To read or change attributes across a collection, take its SKUs and filter product queries with `SKU InList`.
 
 ## App navigation (when pointing the user to the app)
 
