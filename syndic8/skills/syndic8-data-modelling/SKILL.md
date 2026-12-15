@@ -102,6 +102,12 @@ It happens: a category has a real attribute nothing carries yet. Before asking f
 
 The field model is shared across the platform and is maintained by Syndic8, so a new field is a request to your Syndic8 contact, with the definition, an example value and the product type it applies to. Hold the column out of the first load rather than parking it in an unrelated field.
 
+### A category carries every field of Amazon's template
+
+Amazon's template for a product type is the baseline for that category's fields: the category should carry a field for every column in it, and other retailers' fields are added on top. No column is exempt. List price maps to the product's list price in pricing. Quantity, handling time, fulfilment channel, shipping template, sale price and dates, and the business price and quantity tiers each have a field of their own. Image URL and image location columns have fields too; in the template the main and first few image columns are normally filled by the image function, which reads the product's attached media. Before deciding a column has no field, search the existing fields by name: most of these already exist on other categories and can be copied.
+
+So when an Amazon column in a template has no field to map to, treat it as a gap in the category and report it to your Syndic8 contact with the column name and product type. Do not leave the column unmapped because your catalogue has no value for it yet, and do not map it to a field that means something else. A requirement that cannot apply to your products is switched off on your own template; the field still belongs on the category.
+
 ## How to advise
 
 - Give the advice when you see the pattern, before any load or mapping work, and give the reason and what the user gains.
