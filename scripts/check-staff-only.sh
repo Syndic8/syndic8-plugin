@@ -1,24 +1,36 @@
 #!/usr/bin/env bash
-# Usage: check-staff-only.sh <owner/repo> <pr-number> <pr-author-association>
+# Usage: check-staff-only.sh <owner/repo> <pr-number>
 # Only Syndic8 staff contribute to this repository. Fails unless the pull
 # request was opened by a member of the organization and every commit in it
-# is attributed to a member's GitHub account. Needs GH_TOKEN.
+# is attributed to a member's GitHub account.
+# GH_TOKEN must be able to read the organization's members (membership is
+# private): a classic token with read:org, or a fine-grained one with
+# organization "Members: read".
 set -euo pipefail
-repo=$1; pr=$2; association=$3
+repo=$1; pr=$2
 org=${repo%%/*}
 
+if [ -z "${GH_TOKEN:-}" ]; then
+  echo "check-staff-only: GH_TOKEN is empty. Add the ORG_MEMBERS_READ_TOKEN repository secret." >&2
+  exit 1
+fi
+if ! gh api "orgs/$org/members?per_page=1" --silent 2>/dev/null; then
+  echo "check-staff-only: the token cannot read $org's members; nothing was checked." >&2
+  exit 1
+fi
+
 fail=0
-case "$association" in
-  OWNER|MEMBER) ;;
-  *) echo "the pull request author is not a member of the $org organization (association: $association)" >&2; fail=1 ;;
-esac
+is_member() { gh api "orgs/$org/members/$1" --silent 2>/dev/null; }
+
+author=$(gh api "repos/$repo/pulls/$pr" --jq .user.login)
+is_member "$author" || { echo "the pull request was opened by $author, who is not a member of the $org organization" >&2; fail=1; }
 
 while IFS=$'\t' read -r sha login; do
   if [ -z "$login" ] || [ "$login" = "null" ]; then
     echo "commit $sha: its author address is not linked to any GitHub account" >&2; fail=1; continue
   fi
   case "$login" in web-flow|*'[bot]') continue ;; esac
-  if ! gh api "orgs/$org/members/$login" --silent 2>/dev/null; then
+  if ! is_member "$login"; then
     echo "commit $sha: authored by $login, who is not a member of the $org organization" >&2; fail=1
   fi
 done < <(gh api "repos/$repo/pulls/$pr/commits" --paginate --jq '.[] | [.sha[0:7], (.author.login // "null")] | @tsv')

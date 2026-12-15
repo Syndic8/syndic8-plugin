@@ -1,0 +1,19 @@
+name: staff-only
+# Organization membership is private, so the token a pull request's own
+# workflow gets cannot see it. This runs on pull_request_target instead: the
+# workflow and script come from main, with a secret that can read membership.
+# It never checks out or runs the pull request's code.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  staff-only:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: The pull request and its commits come from Syndic8 staff
+        env:
+          GH_TOKEN: ${{ secrets.ORG_MEMBERS_READ_TOKEN }}
+        run: scripts/check-staff-only.sh "${{ github.repository }}" "${{ github.event.pull_request.number }}"
