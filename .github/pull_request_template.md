@@ -6,6 +6,7 @@
 
 ## Before asking for review
 
+- [ ] I am Syndic8 staff, and `git config user.name` / `user.email` on this machine are mine
 - [ ] My commits use a company or GitHub no-reply address
 - [ ] Nothing here comes from a customer's account; examples are invented
 - [ ] A new or renamed skill has a README row, a link from a sibling skill and an eval case

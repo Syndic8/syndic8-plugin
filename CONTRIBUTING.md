@@ -12,6 +12,26 @@ Most content is ported from Syndic8's internal toolkit skills. When porting:
 - **No retailer numbers.** Title lengths, bullet counts and image rules are pulled live from the template and the channel guidelines, never hard-coded.
 - **One owner per fact.** If two skills would say it, one says it and the other links.
 
+## Who contributes
+
+Only Syndic8 staff contribute here. The repository is public so customers can install the plugin from it, not so that it takes outside changes: a pull request is opened by a member of the Syndic8 GitHub organization, and every commit in it is that person's or another staff member's. `scripts/check-staff-only.sh` enforces both on every PR.
+
+Check the machine before your first commit. Git signs each commit with the name and address in that machine's configuration, whichever GitHub account pushes it, so a laptop someone else set up will publish your work under their name:
+
+```
+git config --global user.name
+git config --global user.email
+```
+
+If either is not yours, set them, then re-author what you have already committed on the branch:
+
+```
+git config --global user.name "Your Name"
+git config --global user.email "<id>+<login>@users.noreply.github.com"
+git rebase -r <base> --exec 'git commit --amend --no-edit --reset-author'
+git push --force-with-lease
+```
+
 ## This repository is public
 
 Anyone can read every file, every commit and every pull request here, including the ones that never merge. Before you push:

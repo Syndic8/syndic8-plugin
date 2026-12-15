@@ -27,6 +27,10 @@ jobs:
           fetch-depth: 0
       - name: Commits carry only company or no-reply addresses (the repo is public)
         run: scripts/check-commit-identity.sh "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}"
+      - name: The pull request and its commits come from Syndic8 staff
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/check-staff-only.sh "${{ github.repository }}" "${{ github.event.pull_request.number }}" "${{ github.event.pull_request.author_association }}"
   openai-package:
     runs-on: ubuntu-latest
     steps:
