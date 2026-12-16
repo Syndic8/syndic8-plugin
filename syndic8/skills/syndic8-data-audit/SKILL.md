@@ -44,4 +44,5 @@ The audit scores each product against the matrix field model for the product's *
 3. Data Audit → find gaps
 4. Verification / preflight → validate against channel requirements
 5. Fix gaps (import a correction file, or targeted updates via `previewBulkUpdate` → `bulkUpdateProducts`)
+   - Fields that are filled in but disagree with each other (typos, one value written several ways, mixed units) are a consistency problem, not a completeness one — see `syndic8-data-consistency`.
 6. Re-audit, then export and inspect the file

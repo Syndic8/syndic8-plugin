@@ -28,6 +28,7 @@ The first time Claude or ChatGPT uses a Syndic8 tool you'll be prompted to sign 
 - "Create a collection of all products updated this week"
 - "Compare my Walmart US and Walmart CA templates"
 - "Why did my data audit grade so badly?"
+- "Check my last three uploads for typos and values written different ways, and show me the fixes before changing anything"
 - "Which products are missing their hero image for Wayfair?"
 - "Rewrite these ten titles to fit the channel's length limit, then preview the update"
 - "What has to be mapped in a product import, and in what order do I load files?"
@@ -44,6 +45,7 @@ The first time Claude or ChatGPT uses a Syndic8 tool you'll be prompted to sign 
 | `syndic8-media` | Image naming, matching, tags, the hero flag, media mapping, per-channel media readiness |
 | `syndic8-import-export` | Import flows, required mappings, SkipEmpty, pricing and deletion loads, verifying loads, exports, Third-Party Messages |
 | `syndic8-data-audit` | Data Audit & Verification, diagnosing bad audit scores, reference tables |
+| `syndic8-data-consistency` | Checking recent uploads or a collection for typos, values written several ways, mixed units and shifted columns; reviewing proposed fixes and applying the ones you approve |
 | `syndic8-trading-partners` | Channels/destinations, marketplace connections (Amazon, Walmart, Shopify, SFTP), overrides, sub-catalogs |
 
 ## Data handling
