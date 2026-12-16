@@ -87,6 +87,19 @@ Product Type, Sub Type and Sub Type 2 are the product's place in the category tr
 
 One related caution when building a template: avoid a column headed exactly "Product Type" or "Company Name" where you have the choice. Exports carry built-in values under those two names and a column with the same header can show the built-in value instead of its mapping. If the retailer's layout requires the header, check that column in a preflight before relying on it.
 
+### One category per product, whichever retailers it goes to
+
+A product sits in one category, and each channel template is built for one category. So the category you choose decides which channels the product can be sent to: it can go to a retailer only if that retailer has a template for the product's category.
+
+Retailers do not divide products the same way. One may have a specific type for a product where another only offers a broad, catch-all type. When choosing a category for products that go to more than one retailer:
+
+- Use the most specific category that exists for the product, and check that each retailer you sell it through has a template for that category. A specific category carries everything the broader one does, plus the extra attributes the more detailed retailer asks for.
+- If one of your retailers has no template for that category, ask your Syndic8 contact before loading; do not split the products across two categories to work around it.
+- If no retailer distinguishes the product, the broad category is the right home. A more specific category is not needed and should not be requested.
+- Do not ask for a category per retailer. The retailer's own name for the product type belongs to that retailer's template.
+
+Moving products from a broad category to a more specific one later keeps their data, because the specific category includes the broad one's fields. Starting broad is therefore safe when you do not yet know every retailer you will sell through.
+
 ### Languages → translations
 
 Translations are held against the original text. An export asks for the language it needs (`FUNC:GETLANGUAGE`) and falls back to the original where no translation exists. There are no per-language fields.
@@ -95,7 +108,8 @@ Translations are held against the original text. An export asks for the language
 
 It happens: a category has a real attribute nothing carries yet. Before asking for one:
 
-- Look again by meaning, not by name. The existing field may be called something different from your column header (`queryMatrix` for the product type lists what the category has).
+- Look again by meaning, not by name. The existing field may be called something different from your column header (`queryMatrix` for the product type lists what the category has). Compare what the column holds with what the field holds: its description, an example value and, for a picklist, its allowed values. Two fields with similar names can hold different things (a value and its unit, the whole item and one part of it), and two with different names can hold the same thing.
+- Check whether it can be worked out from what is already stored. A column that joins two stored values, converts a unit, or answers yes/no from whether something is filled in is a rule in that channel's template (see `syndic8-templates`), not a field. Store the most granular facts once and let each template assemble what its retailer wants.
 - Name the fact, not its source. No retailer, distributor, standard, currency, country, language, season or year in the name, and do not copy a source header's spelling mistakes.
 - Decide whether trading partners should be able to hold their own value for it. Physical and regulatory facts are the same for everyone; copy and retailer-facing values are overridable. This is chosen when the field is created.
 - One field per fact. Two source files describing the same thing under two headers map to one field.
